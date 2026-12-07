@@ -12,19 +12,30 @@ jobs:
     name: test
     runs-on: ubuntu-latest
 
+    services:
+      elasticmq:
+        image: softwaremill/elasticmq-native:1.7.1
+        ports:
+          - 9324:9324
+
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
           go-version-file: "./go.mod"
-          ache-dependency-path: "./go.mod"
+          cache-dependency-path: "./go.sum"
           cache: true
 
       - name: Download dependencies
         run: go mod download
 
+      - name: Wait for ElasticMQ readiness
+        run: curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors --max-time 5 'http://localhost:9324/?Action=ListQueues&Version=2012-11-05'
+
       - name: Run tests with race
-        run: go test -race ./...
+        env:
+          SQS_ENDPOINT: http://localhost:9324
+        run: go test -race -count=1 -timeout=5m -v ./...
 
   lint:
     name: lint
@@ -35,7 +46,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: "./go.mod"
-          ache-dependency-path: "./go.mod"
+          cache-dependency-path: "./go.sum"
           cache: true
 
       - name: golangci-lint

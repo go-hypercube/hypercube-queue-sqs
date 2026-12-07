@@ -330,3 +330,25 @@ go vet ./...
 ```
 
 Tests cover interface conformance, input ownership, nil and partial batch errors, ID duplicates and reuse, count/byte batch packing, polling and cancellation, attempt reconstruction, per-message visibility, stale delivery rejection, explicit receipt failures, publish-before-delete retry/dead-letter transitions, staged deletion retry, and manual redrive.
+
+## Testing with CI services
+
+Run ordinary tests without service variables:
+
+```sh
+go test -race -count=1 -timeout=5m -v ./...
+make lint
+```
+
+The following variables configure tests only. An unset variable skips its live suite; a configured but unreachable service fails readiness. CI runs the live suites alongside the existing unit tests.
+
+```sh
+docker run --rm -d --name hc-test-sqs -p 9324:9324 softwaremill/elasticmq-native:1.7.1
+curl --fail --retry 30 --retry-delay 2 --retry-all-errors 'http://localhost:9324/?Action=ListQueues&Version=2012-11-05'
+export SQS_ENDPOINT=http://localhost:9324
+go test -race -count=1 -timeout=5m -v ./...
+```
+
+Live suites use unique namespaces or resource names and bounded contexts. Cleanup removes only test-owned resources; shared adapter schema tables remain. To check repeatability, run the same command with `-count=2`. Container checks require Docker-capable execution or GitHub Actions.
+
+The SQS suite builds the AWS SDK client with `SQS_ENDPOINT`, region `us-east-1`, and fixed dummy credentials. It does not read AWS profiles. Each run creates and deletes a uniquely named source queue and DLQ.
