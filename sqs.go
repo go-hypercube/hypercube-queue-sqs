@@ -253,29 +253,29 @@ func (q *Queue) Push(ctx context.Context, msgs ...*queue.Message) error {
 
 		delaySeconds, err := delaySeconds(msg.Delay)
 		if err != nil {
-			q.releaseReservation(context.WithoutCancel(ctx), msg.ID, reservationToken)
+			_ = q.releaseReservation(context.WithoutCancel(ctx), msg.ID, reservationToken)
 			failed = append(failed, itemFailure(index, msg, err))
 			continue
 		}
 		if _, err := q.messageVisibilitySeconds(msg.VisibilityTimeout); err != nil {
-			q.releaseReservation(context.WithoutCancel(ctx), msg.ID, reservationToken)
+			_ = q.releaseReservation(context.WithoutCancel(ctx), msg.ID, reservationToken)
 			failed = append(failed, itemFailure(index, msg, err))
 			continue
 		}
 		body, err := encodeMessage(msg, 0, msg.Delay, reservationToken)
 		if err != nil {
-			q.releaseReservation(context.WithoutCancel(ctx), msg.ID, reservationToken)
+			_ = q.releaseReservation(context.WithoutCancel(ctx), msg.ID, reservationToken)
 			failed = append(failed, itemFailure(index, msg, err))
 			continue
 		}
 		if len(body) > MaxMessageBytes {
-			q.releaseReservation(context.WithoutCancel(ctx), msg.ID, reservationToken)
+			_ = q.releaseReservation(context.WithoutCancel(ctx), msg.ID, reservationToken)
 			failed = append(failed, itemFailure(index, msg, ErrMessageTooLarge))
 			continue
 		}
 		queueURL, err := q.resolveSourceURL(ctx, msg.QueueName)
 		if err != nil {
-			q.releaseReservation(context.WithoutCancel(ctx), msg.ID, reservationToken)
+			_ = q.releaseReservation(context.WithoutCancel(ctx), msg.ID, reservationToken)
 			if isContextError(err) {
 				q.releasePrepared(context.WithoutCancel(ctx), items)
 				return contextError(ctx, err)
