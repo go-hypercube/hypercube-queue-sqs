@@ -67,9 +67,10 @@ func TestLiveSQS(t *testing.T) {
 			}
 		}
 	}
-	input := &queue.Message{ID: "message", QueueName: name, Payload: []byte("original"), VisibilityTimeout: time.Second}
+	input := &queue.Message{ID: "message", QueueName: name, PayloadEncoding: queue.PayloadEncoding(237), Payload: []byte("original"), VisibilityTimeout: time.Second}
 	require.NoError(t, q.Push(ctx, input))
 	first := pop()
+	require.Equal(t, input.PayloadEncoding, first.PayloadEncoding)
 	require.Equal(t, 1, first.Attempt)
 	require.Equal(t, []byte("original"), first.Payload)
 	require.NoError(t, q.ExtendVisibility(ctx, time.Minute, first))
@@ -78,11 +79,13 @@ func TestLiveSQS(t *testing.T) {
 	// Shortening visibility lets SQS redeliver the same receipt under a new lease.
 	require.NoError(t, q.ExtendVisibility(ctx, time.Second, first))
 	second := pop()
+	require.Equal(t, input.PayloadEncoding, second.PayloadEncoding)
 	require.Equal(t, 2, second.Attempt)
 	second.Payload = []byte("retry")
 	second.Delay = time.Second
 	require.NoError(t, q.Retry(ctx, second))
 	retried := pop()
+	require.Equal(t, input.PayloadEncoding, retried.PayloadEncoding)
 	require.Equal(t, 3, retried.Attempt)
 	require.Equal(t, []byte("retry"), retried.Payload)
 	retried.Extra = []byte("failed")
@@ -91,6 +94,7 @@ func TestLiveSQS(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 1, n)
 	redriven := pop()
+	require.Equal(t, input.PayloadEncoding, redriven.PayloadEncoding)
 	require.Equal(t, 1, redriven.Attempt)
 	require.Equal(t, []byte("failed"), redriven.Extra)
 	require.NoError(t, q.Ack(ctx, redriven))
