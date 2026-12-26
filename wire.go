@@ -10,22 +10,24 @@ import (
 	"github.com/go-hypercube/go-hypercube/queue"
 )
 
-const wireVersion = 1
+const wireVersion = 2
 
 // String fields are encoded as byte slices so arbitrary Go strings survive
 // JSON's UTF-8 requirements. Payload and Extra are base64-encoded by json too.
 type wireMessage struct {
-	Version          int    `json:"v"`
-	ID               []byte `json:"id"`
-	QueueName        []byte `json:"queue"`
-	Namespace        []byte `json:"namespace,omitempty"`
-	JobName          []byte `json:"job,omitempty"`
-	Payload          []byte `json:"payload"`
-	Extra            []byte `json:"extra"`
-	Attempt          int64  `json:"attempt"`
-	DelayNanos       int64  `json:"delay_nanos"`
-	VisibilityNanos  int64  `json:"visibility_nanos"`
-	ReservationToken []byte `json:"reservation_token"`
+	Version   int    `json:"v"`
+	ID        []byte `json:"id"`
+	QueueName []byte `json:"queue"`
+	Namespace []byte `json:"namespace,omitempty"`
+	JobName   []byte `json:"job,omitempty"`
+	// PayloadEncoding carries the core opaque format discriminator.
+	PayloadEncoding  queue.PayloadEncoding `json:"payload_encoding"`
+	Payload          []byte                `json:"payload"`
+	Extra            []byte                `json:"extra"`
+	Attempt          int64                 `json:"attempt"`
+	DelayNanos       int64                 `json:"delay_nanos"`
+	VisibilityNanos  int64                 `json:"visibility_nanos"`
+	ReservationToken []byte                `json:"reservation_token"`
 }
 
 func encodeMessage(msg *queue.Message, attempt int, delay time.Duration, reservationToken string) (string, error) {
@@ -38,6 +40,7 @@ func encodeMessage(msg *queue.Message, attempt int, delay time.Duration, reserva
 		QueueName:        []byte(msg.QueueName),
 		Namespace:        []byte(msg.Namespace),
 		JobName:          []byte(msg.JobName),
+		PayloadEncoding:  msg.PayloadEncoding,
 		Payload:          msg.Payload,
 		Extra:            msg.Extra,
 		Attempt:          int64(attempt),
@@ -87,6 +90,7 @@ func deliveryFromWire(stored wireMessage, receiveCount int64) (*queue.Message, s
 		QueueName:         string(stored.QueueName),
 		Namespace:         string(stored.Namespace),
 		JobName:           string(stored.JobName),
+		PayloadEncoding:   stored.PayloadEncoding,
 		Payload:           cloneBytes(stored.Payload),
 		Extra:             cloneBytes(stored.Extra),
 		Attempt:           int(attempt),

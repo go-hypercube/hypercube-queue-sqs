@@ -120,7 +120,7 @@ func (q *Queue) prepareRedriveItems(
 		}
 		msg := &queue.Message{
 			ID: string(stored.ID), QueueName: string(stored.QueueName), Namespace: string(stored.Namespace),
-			JobName: string(stored.JobName), Payload: cloneBytes(stored.Payload), Extra: cloneBytes(stored.Extra),
+			JobName: string(stored.JobName), Payload: cloneBytes(stored.Payload), PayloadEncoding: stored.PayloadEncoding, Extra: cloneBytes(stored.Extra),
 			VisibilityTimeout: time.Duration(stored.VisibilityNanos),
 		}
 		if _, err := q.messageVisibilitySeconds(msg.VisibilityTimeout); err != nil {

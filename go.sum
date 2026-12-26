@@ -8,8 +8,8 @@ github.com/aws/aws-sdk-go-v2/service/sqs v1.52.1 h1:jBQM8NL0q3h0ZpHqo4TxOD9Ope96
 github.com/aws/aws-sdk-go-v2/service/sqs v1.52.1/go.mod h1:+TDqZ1h8CLkW9ewfQkSPWHYRjm7/wDThKeDlR46qyvE=
 github.com/aws/smithy-go v1.28.1 h1:R/nXH00c8qcfCzQVELtRw+eLQWtzv+VAIEFJ1/xxXlQ=
 github.com/aws/smithy-go v1.28.1/go.mod h1:YE2RhdIuDbA5E5bTdciG9KrW3+TiEONeUWCqxX9i1Fc=
-github.com/go-hypercube/go-hypercube v0.0.0-20261002222034-ef11e42e7656 h1:l5tGRbsYTMZ5oDdtFEJ11WlRhY3sL9Y764Uk/ma4bso=
-github.com/go-hypercube/go-hypercube v0.0.0-20261002222034-ef11e42e7656/go.mod h1:nOrX+C9kQF2YFyS5JUyNV+zYq9LGrV0CoaMYPSt0B9Q=
+github.com/go-hypercube/go-hypercube v0.0.0-20261226162424-ec57ce5bf5df h1:klePzvIwb2SDwBIKYibTyU9Py6T4g0YKHn3g+VLV4Yg=
+github.com/go-hypercube/go-hypercube v0.0.0-20261226162424-ec57ce5bf5df/go.mod h1:7IbogIQVuCzo1EcCu2BcZPkfd7VdzQIU5DQ76MdWMZ4=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=

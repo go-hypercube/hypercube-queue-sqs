@@ -352,3 +352,11 @@ go test -race -count=1 -timeout=5m -v ./...
 Live suites use unique namespaces or resource names and bounded contexts. Cleanup removes only test-owned resources; shared adapter schema tables remain. To check repeatability, run the same command with `-count=2`. Container checks require Docker-capable execution or GitHub Actions.
 
 The SQS suite builds the AWS SDK client with `SQS_ENDPOINT`, region `us-east-1`, and fixed dummy credentials. It does not read AWS profiles. Each run creates and deletes a uniquely named source queue and DLQ.
+
+## Payload encoding
+
+The driver preserves `Message.PayloadEncoding` as opaque uint8 metadata, including
+unknown values, through delivery, retries, lease expiration, dead letters and
+redrive. Payload bytes are never decrypted or re-encrypted by the driver.
+Transport envelopes use version 2 with `payload_encoding`. Legacy wire versions
+are unsupported. This version is independent of encrypted payload version 1.
