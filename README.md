@@ -360,3 +360,6 @@ unknown values, through delivery, retries, lease expiration, dead letters and
 redrive. Payload bytes are never decrypted or re-encrypted by the driver.
 Transport envelopes use version 2 with `payload_encoding`. Legacy wire versions
 are unsupported. This version is independent of encrypted payload version 1.
+
+Local CI compatibility: run `make ci-check` before pushing changes. See
+[local CI checks](docs/local-ci.md) for prerequisites, full tests, and logs.
